@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Printer, X } from "lucide-react";
 import AirwayBillSheet from "./AirwayBillSheet";
@@ -8,8 +8,6 @@ import {
 } from "../utils/airwayBillDefaults";
 
 export default function AirwayBillModal({ isOpen, onClose, shipment }) {
-  const [paperLayout, setPaperLayout] = useState("landscape-1"); // "landscape-1" | "portrait-2"
-
   const awbData = useMemo(() => mapShipmentToAwbData(shipment), [shipment]);
 
   if (!isOpen) return null;
@@ -21,7 +19,7 @@ export default function AirwayBillModal({ isOpen, onClose, shipment }) {
 
   const copiesToPrint = AWB_COPIES.filter((c) => activeCopyIds.includes(c.id));
 
-  // Chunk copies into pairs for A4 Portrait 2-per-page layout
+  // Chunk copies into pairs for A4 Portrait (2 copies per page)
   const portraitPages = [];
   for (let i = 0; i < copiesToPrint.length; i += 2) {
     portraitPages.push(copiesToPrint.slice(i, i + 2));
@@ -31,14 +29,9 @@ export default function AirwayBillModal({ isOpen, onClose, shipment }) {
     window.print();
   };
 
-  const pageOrientationCss =
-    paperLayout === "landscape-1"
-      ? "@page { size: A4 landscape; margin: 0; }"
-      : "@page { size: A4 portrait; margin: 0; }";
-
   return (
     <>
-      {/* SCREEN MODAL: CLEAN A4 PRINT PREVIEW */}
+      {/* SCREEN MODAL: CLEAN A4 PORTRAIT PRINT PREVIEW */}
       <div className="no-print fixed inset-0 z-[100] bg-slate-900/75 backdrop-blur-sm flex flex-col">
         {/* TOP BAR */}
         <div className="bg-white border-b border-slate-200 px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
@@ -46,48 +39,26 @@ export default function AirwayBillModal({ isOpen, onClose, shipment }) {
             <img
               src="/unex_logo_transparent.png"
               alt="UNEX"
-              className="h-9 w-auto object-contain"
+              className="h-11 w-auto object-contain"
             />
             <div className="h-6 w-px bg-slate-200" />
             <div>
               <h2 className="text-base md:text-lg font-extrabold text-slate-900 leading-tight flex items-center gap-2">
-                <span>A4 Airway Bill</span>
+                <span>A4 Airway Bill (Portrait)</span>
                 <span className="text-xs font-mono bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md">
                   #{awbData.awbNumber || "NEW"}
                 </span>
               </h2>
-              <p className="text-[11px] text-slate-500 font-medium">
+              <p className="text-xs text-slate-500 font-medium">
                 {copiesToPrint.map((c) => c.label).join(" · ")}
               </p>
             </div>
           </div>
 
-          {/* Print & Layout Controls */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => setPaperLayout("landscape-1")}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  paperLayout === "landscape-1"
-                    ? "bg-white text-blue-700 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                A4 Landscape (1/Page)
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaperLayout("portrait-2")}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  paperLayout === "portrait-2"
-                    ? "bg-white text-blue-700 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                A4 Portrait (2/Page)
-              </button>
-            </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:inline-block text-xs font-bold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl">
+              A4 Portrait · 2 Copies / Page
+            </span>
 
             <button
               type="button"
@@ -111,30 +82,28 @@ export default function AirwayBillModal({ isOpen, onClose, shipment }) {
           </div>
         </div>
 
-        {/* FULL-WIDTH A4 PREVIEW */}
+        {/* FULL-WIDTH A4 PORTRAIT PREVIEW */}
         <div className="flex-1 bg-slate-200/85 overflow-y-auto p-6 flex flex-col items-center gap-6 custom-scrollbar">
-          <div className="w-full max-w-[920px] flex items-center justify-between text-xs text-slate-600 font-semibold">
-            <span>
-              {paperLayout === "landscape-1"
-                ? "A4 Landscape (297mm × 210mm · 1 Copy per Page)"
-                : "A4 Portrait (210mm × 297mm · 2 Copies per Page)"}
-            </span>
+          <div className="w-full max-w-[680px] flex items-center justify-between text-xs text-slate-600 font-semibold">
+            <span>A4 Portrait (210mm × 297mm · 2 Copies per Page)</span>
             <span className="bg-white px-2.5 py-1 rounded-md border border-slate-300 text-slate-700">
-              {copiesToPrint.length} {copiesToPrint.length === 1 ? "Copy" : "Copies"}
+              {copiesToPrint.length} {copiesToPrint.length === 1 ? "Copy" : "Copies"} · {portraitPages.length}{" "}
+              {portraitPages.length === 1 ? "Page" : "Pages"}
             </span>
           </div>
 
-          {paperLayout === "landscape-1"
-            ? copiesToPrint.map((copy) => (
-                <div
-                  key={copy.id}
-                  className="bg-white shadow-xl border border-slate-300 p-3 rounded-sm"
-                  style={{ width: "860px" }}
-                >
-                  <div style={{ width: "834px", height: "578px", overflow: "hidden" }}>
+          {portraitPages.map((pair, pageIdx) => (
+            <div
+              key={pageIdx}
+              className="bg-white shadow-xl border border-slate-300 p-4 rounded-sm flex flex-col justify-start gap-3"
+              style={{ width: "680px", minHeight: "960px" }}
+            >
+              {pair.map((copy, idx) => (
+                <React.Fragment key={copy.id}>
+                  <div style={{ width: "646px", height: "448px", overflow: "hidden" }}>
                     <div
                       style={{
-                        transform: "scale(0.7868)",
+                        transform: "scale(0.6094)",
                         transformOrigin: "top left",
                         width: "1060px",
                         height: "734px"
@@ -143,82 +112,47 @@ export default function AirwayBillModal({ isOpen, onClose, shipment }) {
                       <AirwayBillSheet data={awbData} copyLabel={copy.label} />
                     </div>
                   </div>
-                </div>
-              ))
-            : portraitPages.map((pair, pageIdx) => (
-                <div
-                  key={pageIdx}
-                  className="bg-white shadow-xl border border-slate-300 p-4 rounded-sm flex flex-col justify-between gap-3"
-                  style={{ width: "640px", minHeight: "905px" }}
-                >
-                  {pair.map((copy, idx) => (
-                    <React.Fragment key={copy.id}>
-                      <div style={{ width: "606px", height: "420px", overflow: "hidden" }}>
-                        <div
-                          style={{
-                            transform: "scale(0.5717)",
-                            transformOrigin: "top left",
-                            width: "1060px",
-                            height: "734px"
-                          }}
-                        >
-                          <AirwayBillSheet data={awbData} copyLabel={copy.label} />
-                        </div>
-                      </div>
-                      {idx === 0 && pair.length === 2 && (
-                        <div className="border-t border-dashed border-slate-400 my-1 relative flex items-center justify-center">
-                          <span className="bg-white px-2 text-[10px] text-slate-400 font-mono">
-                            ✂ CUT HERE
-                          </span>
-                        </div>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </div>
+                  {idx === 0 && pair.length === 2 && (
+                    <div className="border-t border-dashed border-slate-400 my-0.5 relative flex items-center justify-center">
+                      <span className="bg-white px-2 text-[10px] text-slate-400 font-mono">
+                        ✂ CUT HERE
+                      </span>
+                    </div>
+                  )}
+                </React.Fragment>
               ))}
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* PORTAL PRINT CONTAINER (ONLY VISIBLE WHEN PRINTING ON A4) */}
+      {/* PORTAL PRINT CONTAINER (A4 PORTRAIT ONLY) */}
       {createPortal(
         <div id="awb-print-root">
-          <style>{pageOrientationCss}</style>
-          {paperLayout === "landscape-1"
-            ? copiesToPrint.map((copy, idx) => (
-                <div
-                  key={copy.id}
-                  className={`awb-print-page awb-print-landscape ${
-                    idx < copiesToPrint.length - 1 ? "awb-page-break" : ""
-                  }`}
-                >
-                  <div className="awb-landscape-scaler">
-                    <AirwayBillSheet data={awbData} copyLabel={copy.label} />
+          <style>{`@page { size: A4 portrait; margin: 0; }`}</style>
+          {portraitPages.map((pair, pageIdx) => (
+            <div
+              key={pageIdx}
+              className={`awb-print-page awb-print-portrait ${
+                pageIdx < portraitPages.length - 1 ? "awb-page-break" : ""
+              }`}
+            >
+              {pair.map((copy, idx) => (
+                <React.Fragment key={copy.id}>
+                  <div className="awb-portrait-slot">
+                    <div className="awb-portrait-scaler">
+                      <AirwayBillSheet data={awbData} copyLabel={copy.label} />
+                    </div>
                   </div>
-                </div>
-              ))
-            : portraitPages.map((pair, pageIdx) => (
-                <div
-                  key={pageIdx}
-                  className={`awb-print-page awb-print-portrait ${
-                    pageIdx < portraitPages.length - 1 ? "awb-page-break" : ""
-                  }`}
-                >
-                  {pair.map((copy, idx) => (
-                    <React.Fragment key={copy.id}>
-                      <div className="awb-portrait-slot">
-                        <div className="awb-portrait-scaler">
-                          <AirwayBillSheet data={awbData} copyLabel={copy.label} />
-                        </div>
-                      </div>
-                      {idx === 0 && pair.length === 2 && (
-                        <div className="awb-cut-line">
-                          <span>✂</span>
-                        </div>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </div>
+                  {idx === 0 && pair.length === 2 && (
+                    <div className="awb-cut-line">
+                      <span>✂</span>
+                    </div>
+                  )}
+                </React.Fragment>
               ))}
+            </div>
+          ))}
         </div>,
         document.body
       )}
