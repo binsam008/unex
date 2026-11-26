@@ -182,3 +182,99 @@ RESPONSIVE RESET
   }
 
 }
+
+/* =================================
+AIRWAY BILL A4 PRINT SYSTEM
+================================= */
+
+#awb-print-root {
+  display: none;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body > *:not(#awb-print-root) {
+    display: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #awb-print-root {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .awb-page-break {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .awb-print-landscape {
+    width: 297mm;
+    height: 210mm;
+    padding: 6mm;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .awb-landscape-scaler {
+    width: 1060px;
+    height: 734px;
+    transform: scale(1.01);
+    transform-origin: center center;
+  }
+
+  .awb-print-portrait {
+    width: 210mm;
+    height: 297mm;
+    padding: 6mm;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 4mm;
+    overflow: hidden;
+  }
+
+  .awb-portrait-slot {
+    width: 196mm;
+    height: 136mm;
+    overflow: hidden;
+  }
+
+  .awb-portrait-scaler {
+    width: 1060px;
+    height: 734px;
+    transform: scale(0.698);
+    transform-origin: top left;
+  }
+
+  .awb-cut-line {
+    width: 196mm;
+    border-top: 1px dashed #94a3b8;
+    position: relative;
+    height: 2mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .awb-cut-line span {
+    background: #ffffff;
+    padding: 0 4px;
+    font-size: 9px;
+    color: #64748b;
+  }
+}
