@@ -45,7 +45,8 @@ export const DEFAULT_AWB_DATA = {
   pickupDate: "",
   pickupTime: "",
   pickupPeriod: "AM",
-  remarks: ""
+  remarks: "",
+  selectedCopies: ["pod", "accounts", "transit", "shipping"]
 };
 
 export function getTodayFormatted() {

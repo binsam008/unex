@@ -13,11 +13,11 @@ import { onAuthStateChanged } from "firebase/auth";
 import emailjs from "@emailjs/browser";
 import {
   Package, MapPin, User, Mail, Phone, PlaneTakeoff, Navigation,
-  Edit2, Trash2, ArrowRight, Save, ShieldAlert, Clock, FileText, Calendar, Plus, CheckCircle2, History, ChevronLeft, ChevronRight, List, Printer, ScanBarcode, Calculator, RefreshCw, ChevronDown, ChevronUp
+  Edit2, Trash2, ArrowRight, Save, ShieldAlert, Clock, FileText, Calendar, Plus, CheckCircle2, History, ChevronLeft, ChevronRight, List, Printer, ScanBarcode, Calculator, RefreshCw, ChevronDown, ChevronUp, Check, FileStack
 } from "lucide-react";
 import LocationInput from "../components/LocationInput";
 import AirwayBillModal from "../components/AirwayBillModal";
-import { createInitialAwbData, mapShipmentToAwbData } from "../utils/airwayBillDefaults";
+import { AWB_COPIES, createInitialAwbData, mapShipmentToAwbData } from "../utils/airwayBillDefaults";
 import { motion, AnimatePresence } from "framer-motion";
 
 /* ✅ TRACKING STEPS */
@@ -459,32 +459,21 @@ export default function AdminDashboard() {
     setAwbModalOpen(true);
   };
 
-  const handleSaveAwbToShipment = async (awbDetails) => {
-    if (!user) return;
-    const targetId = awbTargetShipment?.id || formData.invoice;
-    if (!targetId) return;
+  const toggleAwbCopy = (copyId) => {
+    const current =
+      Array.isArray(awb.selectedCopies) && awb.selectedCopies.length > 0
+        ? awb.selectedCopies
+        : AWB_COPIES.map((c) => c.id);
 
-    try {
-      await setDoc(
-        doc(db, "shipments", targetId),
-        { airwayBill: awbDetails },
-        { merge: true }
-      );
-      if (formData.invoice === targetId) {
-        setFormData((prev) => ({ ...prev, airwayBill: awbDetails }));
-      }
-      setAwbTargetShipment((prev) => (prev ? { ...prev, airwayBill: awbDetails } : prev));
-    } catch (err) {
-      console.error("Failed to save AWB details", err);
-      alert("Failed to save Airway Bill details to shipment");
+    let next;
+    if (current.includes(copyId)) {
+      if (current.length === 1) return;
+      next = current.filter((id) => id !== copyId);
+    } else {
+      next = AWB_COPIES.map((c) => c.id).filter((id) => id === copyId || current.includes(id));
     }
+    updateAwbField("selectedCopies", next);
   };
-
-  const canSaveAwb = Boolean(
-    user &&
-      (awbTargetShipment?.id || formData.invoice) &&
-      shipments.some((s) => s.id === (awbTargetShipment?.id || formData.invoice))
-  );
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-outfit relative pb-12">
@@ -846,6 +835,47 @@ export default function AdminDashboard() {
 
                 {showAwbSection && (
                   <div className="space-y-4 bg-slate-50/80 border border-slate-200 rounded-2xl p-4 text-xs">
+                    {/* Copies to Generate */}
+                    <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                          <FileStack size={13} className="text-[#1f4e96]" />
+                          Copies to Generate (A4)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateAwbField("selectedCopies", AWB_COPIES.map((c) => c.id))}
+                          className="text-[11px] font-bold text-[#1f4e96] hover:underline cursor-pointer"
+                        >
+                          Select All 4
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {AWB_COPIES.map((copy) => {
+                          const selectedList =
+                            Array.isArray(awb.selectedCopies) && awb.selectedCopies.length > 0
+                              ? awb.selectedCopies
+                              : AWB_COPIES.map((c) => c.id);
+                          const active = selectedList.includes(copy.id);
+                          return (
+                            <button
+                              key={copy.id}
+                              type="button"
+                              onClick={() => toggleAwbCopy(copy.id)}
+                              className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border flex items-center justify-between transition-all cursor-pointer ${
+                                active
+                                  ? "bg-[#1f4e96] text-white border-[#1f4e96] shadow-sm"
+                                  : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
+                              }`}
+                            >
+                              <span>{copy.label}</span>
+                              {active && <Check size={12} />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     {/* AWB Number + Service + Pieces */}
                     <div className="grid sm:grid-cols-4 gap-3">
                       <div className="sm:col-span-2">
@@ -1596,13 +1626,11 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* A4 AIRWAY BILL STUDIO MODAL */}
+      {/* A4 AIRWAY BILL PRINT PREVIEW MODAL */}
       <AirwayBillModal
         isOpen={awbModalOpen}
         onClose={() => setAwbModalOpen(false)}
         shipment={awbTargetShipment}
-        canSaveToShipment={canSaveAwb}
-        onSaveToShipment={handleSaveAwbToShipment}
       />
     </div>
   );
