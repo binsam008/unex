@@ -1382,6 +1382,50 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
+              {/* Origin & Destination */}
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1.5">
+                    Origin
+                  </label>
+                  <LocationInput
+                    icon={<PlaneTakeoff />}
+                    placeholder="Origin Location (e.g. Dubai / BLR)"
+                    value={awb.origin}
+                    onChange={(val) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        origin: !prev.origin || prev.origin === awb.origin ? val : prev.origin,
+                        airwayBill: {
+                          ...(prev.airwayBill || createInitialAwbData()),
+                          origin: val
+                        }
+                      }));
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1.5">
+                    Destination
+                  </label>
+                  <LocationInput
+                    icon={<MapPin />}
+                    placeholder="Destination Location (e.g. London / NYC)"
+                    value={awb.destination}
+                    onChange={(val) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        destination: !prev.destination || prev.destination === awb.destination ? val : prev.destination,
+                        airwayBill: {
+                          ...(prev.airwayBill || createInitialAwbData()),
+                          destination: val
+                        }
+                      }));
+                    }}
+                  />
+                </div>
+              </div>
+
               {/* Shipper & Receiver Grid */}
               <div className="grid md:grid-cols-2 gap-6">
                 {/* Shipper / Consignor */}

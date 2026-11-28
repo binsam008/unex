@@ -220,31 +220,31 @@ AIRWAY BILL A4 PRINT SYSTEM
   .awb-print-portrait {
     width: 210mm;
     height: 297mm;
-    padding: 6mm;
+    padding: 4mm;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    gap: 4mm;
+    gap: 3mm;
     overflow: hidden;
   }
 
   .awb-portrait-slot {
-    width: 196mm;
-    height: 136mm;
+    width: 202mm;
+    height: 140mm;
     overflow: hidden;
   }
 
   .awb-portrait-scaler {
     width: 1060px;
     height: 734px;
-    transform: scale(0.698);
+    transform: scale(0.72);
     transform-origin: top left;
   }
 
   .awb-cut-line {
-    width: 196mm;
+    width: 202mm;
     border-top: 1px dashed #94a3b8;
     position: relative;
     height: 2mm;

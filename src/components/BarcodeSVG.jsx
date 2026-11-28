@@ -95,8 +95,8 @@ export default function BarcodeSVG({
       </svg>
       {showText && (
         <div
-          className="font-mono font-bold tracking-[0.2em] text-slate-900 text-center mt-1 leading-none"
-          style={{ fontSize: "13px" }}
+          className="font-mono font-extrabold tracking-[0.2em] text-slate-900 text-center mt-1 leading-none"
+          style={{ fontSize: "19px" }}
         >
           {spacedText}
         </div>
